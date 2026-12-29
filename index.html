@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head><title>InsureFind Chatbot</title></head>
+<body>
+<h2>InsureFind - Insurance Chatbot</h2>
+<div id="chat"></div>
+<input id="msg" placeholder="Hi, health, life...">
+<button onclick="send()">Send</button>
+<script>
+async function send(){
+  let m = document.getElementById("msg").value;
+  document.getElementById("chat").innerHTML += "<p>You: "+m+"</p>";
+  let res = await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:m})});
+  let data = await res.json();
+  document.getElementById("chat").innerHTML += "<p>Bot: "+data.reply+"</p>";
+  document.getElementById("msg").value="";
+}
+</script>
+</body>
+</html>
