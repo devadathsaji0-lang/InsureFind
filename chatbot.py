@@ -1,78 +1,54 @@
-# chatbot.py - InsureFind Chatbot
-from schemes_data import SCHEMES
+# chatbot_only.py - InsureFind Chatbot - Full Fixed Version
 
-def detect_lang(text):
-    for ch in text:
-        if '\u0d00' <= ch <= '\u0d7f':
-            return "ml"
-    ml_words = ["entha", "evide", "ethra", "undo", "enikku", "vendam"]
-    if any(w in text.lower() for w in ml_words):
-        return "ml"
-    return "en"
+SCHEMES = [
+    {"id": "pmjay", "name": "Ayushman Bharat - PMJAY", "type": "Health", "premium": "Free", "coverage": "Rs 5 Lakh per family per year", "age": "0-100", "benefits": "Govt and empanelled private hospitalukalil free treatment, cashless treatment", "documents": "Aadhaar Card, Ration Card", "link": "https://pmjay.gov.in"},
+    {"id": "pmjjby", "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana - PMJJBY", "type": "Life", "premium": "Rs 436 per year", "coverage": "Rs 2 Lakh", "age": "18-50", "benefits": "Maranam sambhavichal Rs 2 Lakh life cover", "documents": "Aadhaar Card, Bank Account", "link": "https://jansuraksha.gov.in"},
+    {"id": "pmsby", "name": "Pradhan Mantri Suraksha Bima Yojana - PMSBY", "type": "Accident", "premium": "Rs 20 per year", "coverage": "Rs 2 Lakh", "age": "18-70", "benefits": "Accident maranam / disability undayal Rs 2 Lakh cover", "documents": "Aadhaar Card, Bank Account", "link": "https://jansuraksha.gov.in"},
+    {"id": "pmfby", "name": "Pradhan Mantri Fasal Bima Yojana - PMFBY", "type": "Crop", "premium": "1.5% to 2% of sum insured", "coverage": "Full crop loss cover", "age": "18-100", "benefits": "Vellapokkam, vedi, keedanasam kondulla vilanasham cover cheyyum", "documents": "Aadhaar Card, Land Records, Bank Account", "link": "https://pmfby.gov.in"},
+    {"id": "apy", "name": "Atal Pension Yojana - APY", "type": "Pension", "premium": "Rs 42 to Rs 1454 per month", "coverage": "Rs 1000 to Rs 5000 monthly pension", "age": "18-40", "benefits": "60 vayassinu shesham urappaya masam pension", "documents": "Aadhaar Card, Bank Account", "link": "https://npscra.nsdl.co.in"},
+]
 
 def find_scheme(text):
     text = text.lower()
     for s in SCHEMES:
-        if s["id"].lower() in text:
+        if s["id"] in text:
             return s
-        if "jeevan" in text and s["id"] == "pmjjby":
-            return s
-        if "suraksha" in text and s["id"] == "pmsby":
-            return s
-        if "ayushman" in text and s["id"] == "pmjay":
-            return s
-        if "fasal" in text and s["id"] == "pmfby":
-            return s
-        if "pension" in text and s["id"] == "apy":
-            return s
+    if "ayushman" in text or "health" in text:
+        return SCHEMES[0]
+    if "jeevan" in text or "life" in text:
+        return SCHEMES[1]
+    if "suraksha" in text or "accident" in text:
+        return SCHEMES[2]
+    if "fasal" in text or "crop" in text or "krishi" in text:
+        return SCHEMES[3]
+    if "pension" in text or "atal" in text:
+        return SCHEMES[4]
     return None
 
-def recommend_schemes(age, income, need):
-    results = []
-    for s in SCHEMES:
-        reasons = []
-        score = 0
-        if s["age_min"] <= age <= s["age_max"]:
-            score += 1
-            reasons.append(f"Age {age} is within {s['age_min']}-{s['age_max']}")
-        else:
-            continue
-        if s["income"] == "low" and income == "low":
-            score += 1
-            reasons.append("Low income - eligible for free scheme")
-        if need == "health" and s["type"] == "Health Insurance":
-            score += 2
-            reasons.append("You asked for Health Insurance")
-        if need == "crop" and s["type"] == "Crop Insurance":
-            score += 2
-            reasons.append("Farmer - crop insurance matched")
-        if need == "life" and s["type"] == "Life Insurance":
-            score += 2
-        if need == "accident" and s["type"] == "Accident Insurance":
-            score += 2
-        if need == "pension" and s["type"] == "Pension":
-            score += 2
-        if score > 0:
-            results.append({"scheme": s, "score": score, "reasons": reasons})
-    return sorted(results, key=lambda x: x["score"], reverse=True)
-
-def get_chatbot_reply(user_msg):
-    lang = detect_lang(user_msg)
-    msg = user_msg.lower()
+def get_reply(msg):
+    msg = msg.lower()
     if any(w in msg for w in ["hi", "hello", "hey", "hai", "namaskaram"]):
-        if lang == "ml":
-            return "Namaskaram! Njan InsureFind Bot aanu. Eth scheme vendathu? Health, Life, Accident, Crop, Pension?"
-        return "Hello! I am InsureFind Bot. Which scheme do you need? Health, Life, Accident, Crop or Pension?"
+        return "Namaskaram! Njan InsureFind Bot aanu. Eth scheme vendathu? Health, Life, Accident, Crop, Pension?"
+    if any(w in msg for w in ["thank", "thanks", "nanni"]):
+        return "Welcome! Vere ethelum scheme ariyano?"
+    if any(w in msg for w in ["ok", "sheri", "ariyalo"]):
+        return "Ok, vere enthelum chodikkamo? 'list' ennu type cheythal schemes kaanam."
+    if "bye" in msg:
+        return "Bye! Nanni."
     if any(w in msg for w in ["list", "ella", "schemes", "enthellam"]):
-        reply = "Available Schemes:\n\n" if lang == "en" else "Ulla Schemes:\n\n"
+        reply = "Available Schemes:\n\n"
         for s in SCHEMES:
-            reply += f"- {s['name_en']} - {s['premium']} | Cover: {s['coverage']}\n"
+            reply += "- " + s["name"] + " - " + s["premium"] + " | Cover: " + s["coverage"] + "\n"
         return reply + "\nType scheme name for details. Eg: Ayushman"
     scheme = find_scheme(msg)
     if scheme:
-        if lang == "ml":
-            return f"{scheme['name_ml']}\n\nPremium: {scheme['premium']}\nCover: {scheme['coverage']}\nAge: {scheme['age_min']}-{scheme['age_max']}\nBenefits: {scheme['benefits_ml']}\nDocuments: {scheme['documents']}\nApply: {scheme['link']}"
-        return f"{scheme['name_en']}\n\nPremium: {scheme['premium']}\nCover: {scheme['coverage']}\nAge: {scheme['age_min']}-{scheme['age_max']}\nBenefits: {scheme['benefits_en']}\nDocuments: {scheme['documents']}\nApply: {scheme['link']}"
-    if lang == "ml":
-        return "Manasilayilla. 'Ayushman', 'PMJJBY', 'Crop' ennu type cheythu nokku. Alle 'List' ennu type cheyyu."
-    return "I didn't understand. Try 'Ayushman', 'PMJJBY', 'Crop' or type 'List'."
+        return scheme["name"] + "\n\nPremium: " + scheme["premium"] + "\nCover: " + scheme["coverage"] + "\nAge: " + scheme["age"] + "\nBenefits: " + scheme["benefits"] + "\nDocuments: " + scheme["documents"] + "\nApply: " + scheme["link"]
+    return "Manasilayilla. 'Ayushman', 'PMJJBY', 'Crop' ennu type cheythu nokku. Alle 'List' ennu type cheyyu."
+
+print("Chatbot started. Exit cheyyan exit type cheyyu.")
+while True:
+    user_input = input("You: ")
+    if user_input.lower() in ["exit", "quit"]:
+        print("Bot: Bye")
+        break
+    print("Bot:", get_reply(user_input))
