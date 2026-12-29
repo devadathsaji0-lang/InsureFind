@@ -1,14 +1,10 @@
 # run.py - Chatbot run cheyyan
-from chatbot import get_chatbot_reply
+from chatbot import get_reply
 
-print("InsureFind Chatbot started. Exit cheyyan 'exit' type cheyyu.")
-print("-------------------------------------------")
-
+print("Chatbot started. Exit cheyyan exit type cheyyu.")
 while True:
     user_input = input("You: ")
-    if user_input.lower() in ["exit", "quit", "bye"]:
-        print("Bot: Bye. Nanni.")
+    if user_input.lower() in ["exit", "quit"]:
+        print("Bot: Bye")
         break
-    reply = get_chatbot_reply(user_input)
-    print("Bot:", reply)
-    print("-------------------------------------------")
+    print("Bot:", get_reply(user_input))
