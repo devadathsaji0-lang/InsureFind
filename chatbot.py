@@ -1,4 +1,4 @@
-# chatbot_only.py - InsureFind Chatbot - Full Fixed Version
+# chatbot.py - InsureFind Chatbot - Fixed for Website
 
 SCHEMES = [
     {"id": "pmjay", "name": "Ayushman Bharat - PMJAY", "type": "Health", "premium": "Free", "coverage": "Rs 5 Lakh per family per year", "age": "0-100", "benefits": "Govt and empanelled private hospitalukalil free treatment, cashless treatment", "documents": "Aadhaar Card, Ration Card", "link": "https://pmjay.gov.in"},
@@ -44,11 +44,3 @@ def get_reply(msg):
     if scheme:
         return scheme["name"] + "\n\nPremium: " + scheme["premium"] + "\nCover: " + scheme["coverage"] + "\nAge: " + scheme["age"] + "\nBenefits: " + scheme["benefits"] + "\nDocuments: " + scheme["documents"] + "\nApply: " + scheme["link"]
     return "Manasilayilla. 'Ayushman', 'PMJJBY', 'Crop' ennu type cheythu nokku. Alle 'List' ennu type cheyyu."
-
-print("Chatbot started. Exit cheyyan exit type cheyyu.")
-while True:
-    user_input = input("You: ")
-    if user_input.lower() in ["exit", "quit"]:
-        print("Bot: Bye")
-        break
-    print("Bot:", get_reply(user_input))
