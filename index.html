@@ -1,68 +1,274 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InsureFind - Find Government Insurance Schemes</title>
+<title>InsureFind - Smart Insurance Assistant</title>
+
 <style>
-body{font-family:Arial,sans-serif;background:#f0f4ff;margin:0;padding:0}
-.header{background:#1a56db;color:white;padding:20px;text-align:center}
-.header h1{margin:0;font-size:26px}
-.header p{margin:5px 0 0;opacity:0.9}
-.container{max-width:600px;margin:20px auto;padding:0 15px}
-.card{background:white;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
-.card h3{margin:0 0 5px;color:#1a56db}
-.card p{margin:3px 0;color:#444;font-size:14px}
-.chat{background:white;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.08);overflow:hidden}
-.chat-head{background:#1a56db;color:white;padding:12px 15px;font-weight:bold}
-#chatbox{height:320px;overflow-y:auto;padding:15px}
-.msg{margin:8px 0;padding:10px 12px;border-radius:10px;max-width:85%;line-height:1.5;white-space:pre-line;font-size:14px}
-.user{background:#dcf2ff;margin-left:auto;text-align:right}
-.bot{background:#f1f1f1}
-.inputrow{display:flex;border-top:1px solid #eee}
-input{flex:1;border:0;padding:14px;outline:none;font-size:15px}
-button{background:#1a56db;color:white;border:0;padding:0 20px;font-size:15px;cursor:pointer}
-.quick{display:flex;gap:8px;flex-wrap:wrap;padding:10px}
-.quick button{background:#eef2ff;color:#1a56db;border:1px solid #dbe4ff;border-radius:20px;padding:6px 12px;font-size:13px}
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#eef2ff;color:#1e293b
+}
+.header{
+ background:linear-gradient(135deg,#123b91,#2563eb);
+ color:white;text-align:center;padding:25px 12px
+}
+.header h1{margin:0;font-size:29px}
+.header p{margin:8px 0 0}
+.container{max-width:700px;margin:22px auto;padding:0 14px}
+.card,.chat{
+ background:white;border-radius:16px;
+ margin-bottom:17px;box-shadow:0 4px 14px #0000000d
+}
+.card{padding:18px}
+.card h3{color:#1d4ed8;margin-top:0}
+.card p{font-size:14px;line-height:1.6}
+.chat{overflow:hidden}
+.chat-head{
+ background:#1d4ed8;color:white;padding:15px;
+ display:flex;justify-content:space-between;align-items:center
+}
+.online{font-size:12px;color:#bbf7d0;margin-top:5px}
+.actions{display:flex;gap:7px}
+.actions button{
+ background:#ffffff20;color:white;border:1px solid #ffffff55;
+ padding:8px;border-radius:7px;cursor:pointer
+}
+#chatbox{
+ height:390px;overflow-y:auto;padding:16px;
+ background:#f8fafc
+}
+.msg{
+ max-width:88%;padding:12px 14px;margin:10px 0;
+ border-radius:13px;font-size:14px;line-height:1.6;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.bot{background:white;border:1px solid #e2e8f0}
+.user{
+ background:#dbeafe;color:#1e3a8a;
+ margin-left:auto;text-align:right
+}
+.typing{font-size:13px;color:#64748b;padding:8px}
+.quick-title{padding:12px 14px 0;font-size:12px;color:#64748b}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.quick button{
+ background:#eff6ff;color:#1d4ed8;
+ border:1px solid #bfdbfe;border-radius:20px;
+ padding:9px 13px;cursor:pointer
+}
+.inputrow{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+input{
+ flex:1;min-width:0;padding:13px;border:1px solid #cbd5e1;
+ border-radius:9px;font-size:14px;outline:none
+}
+#sendBtn{
+ background:#1d4ed8;color:white;border:0;
+ border-radius:9px;padding:0 20px;cursor:pointer
+}
+button:disabled{opacity:.5}
+.footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
+@media(max-width:480px){
+ #chatbox{height:350px}
+ .header h1{font-size:25px}
+ .msg{max-width:95%}
+}
 </style>
 </head>
+
 <body>
-<div class="header">
+
+<header class="header">
 <h1>🛡️ InsureFind</h1>
-<p>Find the Right Government Insurance Scheme for You</p>
+<p id="subtitle">Find the Right Government Insurance Scheme for You</p>
+</header>
+
+<main class="container">
+
+<section class="card">
+<h3 id="welcomeTitle">👋 Welcome to InsureFind</h3>
+<p id="welcomeText">
+Ask about Health, Life, Accident, Crop and Pension
+insurance schemes in India.
+Discover eligibility, premium, coverage and benefits.
+</p>
+</section>
+
+<section class="chat">
+
+<div class="chat-head">
+<div>
+<strong>💬 InsureFind Assistant</strong>
+<div class="online">● Online</div>
 </div>
-<div class="container">
-<div class="card"><h3>👋 Welcome to InsureFind</h3><p>Ask our chatbot about Health, Life, Accident, Crop, or Pension schemes in India. It will show you premium, coverage, benefits, and how to apply.</p></div>
-<div class="chat">
-<div class="chat-head">💬 InsureFind Chatbot - Online</div>
-<div id="chatbox"><div class="msg bot">Hello! I am the InsureFind Bot. Which scheme are you looking for? Health, Life, Accident, Crop, or Pension?</div></div>
+<div class="actions">
+<button onclick="toggleLanguage()" id="langBtn">മലയാളം</button>
+<button onclick="clearChat()" id="clearBtn">Clear</button>
+</div>
+</div>
+
+<div id="chatbox" aria-live="polite">
+<div class="msg bot">
+Hello! 👋 Welcome to InsureFind.
+
+Which insurance scheme are you looking for?
+
+Health, Life, Accident, Crop or Pension?
+</div>
+</div>
+
+<div class="quick-title" id="quickTitle">POPULAR CATEGORIES</div>
+
 <div class="quick">
-<button onclick="sendQuick('List')">All Schemes</button>
-<button onclick="sendQuick('Health')">Health</button>
-<button onclick="sendQuick('Life')">Life</button>
-<button onclick="sendQuick('Accident')">Accident</button>
-<button onclick="sendQuick('Crop')">Crop</button>
-<button onclick="sendQuick('Pension')">Pension</button>
+<button onclick="sendQuick('List')">📋 All Schemes</button>
+<button onclick="sendQuick('Health')">🏥 Health</button>
+<button onclick="sendQuick('Life')">❤️ Life</button>
+<button onclick="sendQuick('Accident')">🛡️ Accident</button>
+<button onclick="sendQuick('Crop')">🌾 Crop</button>
+<button onclick="sendQuick('Pension')">👴 Pension</button>
 </div>
+
 <div class="inputrow">
-<input id="msg" placeholder="Type here... Example: Ayushman" onkeypress="if(event.key==='Enter') send()">
-<button onclick="send()">Send</button>
+<input id="msg" maxlength="1000"
+placeholder="Type your question here..."
+autocomplete="off">
+<button id="sendBtn" onclick="send()">Send</button>
 </div>
-</div>
-<div class="card"><h3>⭐ Popular Schemes</h3><p><b>Ayushman Bharat (PMJAY)</b> - Free Health Cover up to Rs 5 Lakh</p><p><b>PMJJBY</b> - Life Cover Rs 2 Lakh for Rs 436/year</p><p><b>PMSBY</b> - Accident Cover Rs 2 Lakh for Rs 20/year</p></div>
-</div>
+
+</section>
+
+<section class="card">
+<h3>⭐ Popular Government Schemes</h3>
+<p><b>Ayushman Bharat (PMJAY)</b> – Health cover up to ₹5 lakh for eligible families.</p>
+<p><b>PMJJBY</b> – Life insurance cover of ₹2 lakh.</p>
+<p><b>PMSBY</b> – Accident insurance cover up to ₹2 lakh.</p>
+<p style="color:#64748b;font-size:12px">
+Benefits and eligibility are subject to official scheme conditions.
+</p>
+</section>
+
+</main>
+
+<footer class="footer">
+© 2026 InsureFind | Government Insurance Assistant
+</footer>
+
 <script>
-function addMsg(text, cls){
-  let d=document.createElement("div"); d.className="msg "+cls; d.innerText=text;
-  document.getElementById("chatbox").appendChild(d);
-  document.getElementById("chatbox").scrollTop=99999;
+let malayalam=false;
+let busy=false;
+
+const box=document.getElementById("chatbox");
+const input=document.getElementById("msg");
+const sendBtn=document.getElementById("sendBtn");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
 }
+
+function toggleLanguage(){
+ malayalam=!malayalam;
+
+ document.getElementById("langBtn").textContent=
+ malayalam?"English":"മലയാളം";
+
+ document.getElementById("subtitle").textContent=
+ malayalam?
+ "നിങ്ങൾക്ക് അനുയോജ്യമായ സർക്കാർ ഇൻഷുറൻസ് പദ്ധതി കണ്ടെത്തുക":
+ "Find the Right Government Insurance Scheme for You";
+
+ document.getElementById("welcomeTitle").textContent=
+ malayalam?"👋 InsureFind-ലേക്ക് സ്വാഗതം":"👋 Welcome to InsureFind";
+
+ document.getElementById("welcomeText").textContent=
+ malayalam?
+ "Health, Life, Accident, Crop, Pension പദ്ധതികളെക്കുറിച്ച് ചോദിക്കാം.":
+ "Ask about Health, Life, Accident, Crop and Pension insurance schemes in India.";
+
+ document.getElementById("quickTitle").textContent=
+ malayalam?"പ്രധാന വിഭാഗങ്ങൾ":"POPULAR CATEGORIES";
+
+ document.getElementById("clearBtn").textContent=
+ malayalam?"Clear":"Clear";
+
+ input.placeholder=malayalam?
+ "നിങ്ങളുടെ ചോദ്യം എഴുതുക...":"Type your question here...";
+}
+
+function clearChat(){
+ if(busy)return;
+ box.innerHTML="";
+ addMessage(
+ malayalam?
+ "നമസ്കാരം! InsureFind-ലേക്ക് സ്വാഗതം.":
+ "Hello! Welcome to InsureFind.",
+ "bot"
+ );
+}
+
 async function send(){
-  let inp=document.getElementById("msg"); let text=inp.value.trim(); if(!text) return;
-  addMsg(text,"user"); inp.value="";
-  let res=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
-  let data=await res.json(); addMsg(data.reply,"bot");
+ const text=input.value.trim();
+ if(!text||busy)return;
+
+ addMessage(text,"user");
+ input.value="";
+ busy=true;
+ sendBtn.disabled=true;
+ sendBtn.textContent="...";
+
+ const typing=document.createElement("div");
+ typing.className="typing";
+ typing.textContent="InsureFind is typing...";
+ box.appendChild(typing);
+ box.scrollTop=box.scrollHeight;
+
+ try{
+  const response=await fetch("/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:text})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok)throw new Error(data.error||"Request failed");
+
+  if(data.status==="error")throw new Error(data.reply);
+
+  typing.remove();
+  addMessage(data.reply||"No response received.","bot");
+
+ }catch(error){
+  typing.remove();
+  addMessage(
+   "Unable to connect. Please try again.\n"+error.message,
+   "bot"
+  );
+ }finally{
+  busy=false;
+  sendBtn.disabled=false;
+  sendBtn.textContent="Send";
+  input.focus();
+ }
 }
-function sendQuick(t){ document.getElementById("msg").value=t; send(); }
+
+function sendQuick(text){
+ input.value=text;
+ send();
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter"){
+  e.preventDefault();
+  send();
+ }
+});
 </script>
+
 </body>
 </html>
