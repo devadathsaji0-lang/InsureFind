@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify, render_template
 from chatbot import get_reply
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 
 @app.route("/")
 def home():
