@@ -1,46 +1,203 @@
-# chatbot.py - InsureFind Chatbot - Proper English Version
 
-SCHEMES = [
-    {"id": "pmjay", "name": "Ayushman Bharat - PMJAY", "type": "Health", "premium": "Free", "coverage": "Rs 5 Lakh per family per year", "age": "0-100", "benefits": "Free and cashless treatment in government and empanelled private hospitals", "documents": "Aadhaar Card, Ration Card", "link": "https://pmjay.gov.in"},
-    {"id": "pmjjby", "name": "Pradhan Mantri  Jyoti Bima Yojana - PMJJBY", "type": "Life", "premium": "Rs 436 per year", "coverage": "Rs 2 Lakh", "age": "18-50", "benefits": "Rs 2 Lakh life cover in case of death", "documents": "Aadhaar Card, Bank Account", "link": "https://jansuraksha.gov.in"},
-    {"id": "pmsby", "name": "Pradhan Mantri Suraksha Bima Yojana - PMSBY", "type": "Accident", "premium": "Rs 20 per year", "coverage": "Rs 2 Lakh", "age": "18-70", "benefits": "Rs 2 Lakh cover for accidental death or disability", "documents": "Aadhaar Card, Bank Account", "link": "https://jansuraksha.gov.in"},
-    {"id": "pmfby", "name": "Pradhan Mantri Fasal Bima Yojana - PMFBY", "type": "Crop", "premium": "1.5% to 2% of sum insured", "coverage": "Full crop loss cover", "age": "18-100", "benefits": "Covers crop loss due to flood, drought, and pest attack", "documents": "Aadhaar Card, Land Records, Bank Account", "link": "https://pmfby.gov.in"},
-    {"id": "apy", "name": "Atal Pension Yojana - APY", "type": "Pension", "premium": "Rs 42 to Rs 1454 per month", "coverage": "Rs 1000 to Rs 5000 monthly pension", "age": "18-40", "benefits": "Guaranteed monthly pension after the age of 60", "documents": "Aadhaar Card, Bank Account", "link": "https://npscra.nsdl.co.in"},
-]
+# chatbot.py - InsureFind Smart Insurance Chatbot
 
-def find_scheme(text):
-    text = text.lower()
-    for s in SCHEMES:
-        if s["id"] in text:
-            return s
-    if "ayushman" in text or "health" in text:
-        return SCHEMES[0]
-    if "jeevan" in text or "life" in text:
-        return SCHEMES[1]
-    if "suraksha" in text or "accident" in text:
-        return SCHEMES[2]
-    if "fasal" in text or "crop" in text or "krishi" in text:
-        return SCHEMES[3]
-    if "pension" in text or "atal" in text:
-        return SCHEMES[4]
+from schemes_data import SCHEMES
+import re
+
+# Scheme aliases for easy recognition
+SCHEME_KEYWORDS = {
+    "pmjay": [
+        "pmjay", "ayushman", "ayushman bharat",
+        "health", "health insurance", "arogya",
+        "medical insurance", "aarogya"
+    ],
+    "pmjjby": [
+        "pmjjby", "jeevan jyoti", "life",
+        "life insurance", "jeevan"
+    ],
+    "pmsby": [
+        "pmsby", "suraksha bima", "accident",
+        "accident insurance", "suraksha"
+    ],
+    "pmfby": [
+        "pmfby", "fasal bima", "crop",
+        "crop insurance", "farmer", "krishi"
+    ],
+    "apy": [
+        "apy", "atal pension", "pension",
+        "retirement"
+    ]
+}
+
+
+def normalize(text):
+    return re.sub(r"\s+", " ", text.lower().strip())
+
+
+def is_malayalam(text):
+    return any("\u0D00" <= char <= "\u0D7F" for char in text)
+
+
+def find_scheme(message):
+
+    msg = normalize(message)
+
+    # First check scheme ID and aliases
+    for scheme in SCHEMES:
+        scheme_id = scheme["id"]
+
+        if scheme_id in msg:
+            return scheme
+
+        keywords = SCHEME_KEYWORDS.get(scheme_id, [])
+
+        for keyword in keywords:
+            if keyword in msg:
+                return scheme
+
     return None
 
-def get_reply(msg):
-    msg = msg.lower()
-    if any(w in msg for w in ["hi", "hello", "hey", "hai", "namaskaram"]):
-        return "Hello! I am the InsureFind Bot. Which scheme are you looking for? Health, Life, Accident, Crop, or Pension?"
-    if any(w in msg for w in ["thank", "thanks"]):
-        return "You are welcome! Would you like to know about any other scheme?"
-    if any(w in msg for w in ["ok", "okay"]):
-        return "Okay. Do you want to ask anything else? Type 'list' to see all schemes."
-    if "bye" in msg:
-        return "Goodbye! Thank you for using InsureFind."
-    if any(w in msg for w in ["list", "all", "schemes"]):
-        reply = "Available Schemes:\n\n"
-        for s in SCHEMES:
-            reply += "- " + s["name"] + " - " + s["premium"] + " | Cover: " + s["coverage"] + "\n"
-        return reply + "\nType a scheme name for details. Example: Ayushman"
+
+def get_scheme_details(scheme, malayalam=False):
+
+    name = scheme["name_en"]
+    scheme_type = scheme["type"]
+    premium = scheme["premium"]
+    coverage = scheme["coverage"]
+    benefits = scheme["benefits_ml"] if malayalam else scheme["benefits_en"]
+    documents = scheme["documents"]
+    link = scheme["link"]
+
+    if malayalam:
+        return (
+            f"**{name}**\n\n"
+            f"ഇൻഷുറൻസ് വിഭാഗം: {scheme_type}\n\n"
+            f"പ്രീമിയം: {premium}\n\n"
+            f"കവറേജ്: {coverage}\n\n"
+            f"ആനുകൂല്യങ്ങൾ: {benefits}\n\n"
+            f"ആവശ്യമായ രേഖകൾ: {documents}\n\n"
+            f"കൂടുതൽ വിവരങ്ങൾക്കും അപേക്ഷയ്ക്കും:\n{link}\n\n"
+            "കുറിപ്പ്: യോഗ്യതയും നിബന്ധനകളും ഔദ്യോഗിക വെബ്സൈറ്റിൽ പരിശോധിക്കുക."
+        )
+
+    return (
+        f"**{name}**\n\n"
+        f"Category: {scheme_type}\n\n"
+        f"Premium: {premium}\n\n"
+        f"Coverage: {coverage}\n\n"
+        f"Benefits: {benefits}\n\n"
+        f"Required Documents: {documents}\n\n"
+        f"Official Website: {link}\n\n"
+        "Note: Please verify eligibility and current scheme "
+        "conditions through the official website."
+    )
+
+
+def get_scheme_list(malayalam=False):
+
+    if malayalam:
+        reply = "ലഭ്യമായ സർക്കാർ ഇൻഷുറൻസ് പദ്ധതികൾ:\n\n"
+    else:
+        reply = "Available Government Insurance Schemes:\n\n"
+
+    for scheme in SCHEMES:
+        reply += (
+            f"• {scheme['name_en']}\n"
+            f"  Category: {scheme['type']}\n"
+            f"  Premium: {scheme['premium']}\n\n"
+        )
+
+    if malayalam:
+        reply += "കൂടുതൽ വിവരങ്ങൾക്ക് ഒരു പദ്ധതിയുടെ പേര് ചോദിക്കുക."
+    else:
+        reply += "Ask me about any scheme to know more details."
+
+    return reply
+
+
+def get_reply(message):
+
+    if not message or not message.strip():
+        return "Please enter a question."
+
+    msg = normalize(message)
+    malayalam = is_malayalam(message)
+
+    # Greeting
+    greetings = [
+        "hi", "hello", "hey", "hai",
+        "namaskaram", "good morning",
+        "good afternoon", "good evening"
+    ]
+
+    if any(word in msg for word in greetings):
+        if malayalam:
+            return (
+                "നമസ്കാരം! Welcome to InsureFind. 😊\n\n"
+                "നിങ്ങൾക്ക് ഏത് ഇൻഷുറൻസ് പദ്ധതിയെക്കുറിച്ചാണ് "
+                "അറിയേണ്ടത്?\n\n"
+                "Health, Life, Accident, Crop or Pension?"
+            )
+
+        return (
+            "Hello! Welcome to InsureFind. 😊\n\n"
+            "I can help you find government insurance schemes.\n\n"
+            "Choose: Health, Life, Accident, Crop or Pension."
+        )
+
+    # Thank you
+    if any(word in msg for word in ["thank", "thanks", "thankyou"]):
+        return "You're welcome! 😊 Feel free to ask about another scheme."
+
+    # Goodbye
+    if any(word in msg for word in ["bye", "goodbye"]):
+        return "Thank you for using InsureFind. Have a great day!"
+
+    # List all schemes
+    list_words = [
+        "list", "all schemes", "show schemes",
+        "available schemes", "scheme list",
+        "all insurance", "എല്ലാ പദ്ധതികളും"
+    ]
+
+    if any(word in msg for word in list_words):
+        return get_scheme_list(malayalam)
+
+    # Find matching scheme
     scheme = find_scheme(msg)
+
     if scheme:
-        return scheme["name"] + "\n\nPremium: " + scheme["premium"] + "\nCover: " + scheme["coverage"] + "\nAge: " + scheme["age"] + "\nBenefits: " + scheme["benefits"] + "\nDocuments: " + scheme["documents"] + "\nApply: " + scheme["link"]
-    return "Sorry, I did not understand. Try typing 'Ayushman', 'PMJJBY', or 'Crop'. Or type 'List' to see all schemes."
+        return get_scheme_details(scheme, malayalam)
+
+    # General help
+    help_words = ["help", "what can you do", "options", "menu"]
+
+    if any(word in msg for word in help_words):
+        return (
+            "I can provide information about:\n\n"
+            "1. Ayushman Bharat (PMJAY)\n"
+            "2. PMJJBY - Life Insurance\n"
+            "3. PMSBY - Accident Insurance\n"
+            "4. PMFBY - Crop Insurance\n"
+            "5. APY - Pension Scheme\n\n"
+            "Type a scheme name or category to continue."
+        )
+
+    # Unknown question
+    if malayalam:
+        return (
+            "ക്ഷമിക്കണം, നിങ്ങളുടെ ചോദ്യം മനസ്സിലായില്ല. 😊\n\n"
+            "ദയവായി Health, Life, Accident, Crop, Pension "
+            "അല്ലെങ്കിൽ പദ്ധതിയുടെ പേര് ചോദിക്കുക."
+        )
+
+    return (
+        "Sorry, I couldn't understand your question. 😊\n\n"
+        "Try asking about:\n"
+        "• Health Insurance\n"
+        "• Life Insurance\n"
+        "• Accident Insurance\n"
+        "• Crop Insurance\n"
+        "• Pension Schemes\n\n"
+        "Type 'List' to see all available schemes."
+    )
