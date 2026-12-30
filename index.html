@@ -1,20 +1,68 @@
 <!DOCTYPE html>
 <html>
-<head><title>InsureFind Chatbot</title></head>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InsureFind - Find Government Insurance Schemes</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f4ff;margin:0;padding:0}
+.header{background:#1a56db;color:white;padding:20px;text-align:center}
+.header h1{margin:0;font-size:26px}
+.header p{margin:5px 0 0;opacity:0.9}
+.container{max-width:600px;margin:20px auto;padding:0 15px}
+.card{background:white;border-radius:12px;padding:15px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.card h3{margin:0 0 5px;color:#1a56db}
+.card p{margin:3px 0;color:#444;font-size:14px}
+.chat{background:white;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.08);overflow:hidden}
+.chat-head{background:#1a56db;color:white;padding:12px 15px;font-weight:bold}
+#chatbox{height:320px;overflow-y:auto;padding:15px}
+.msg{margin:8px 0;padding:10px 12px;border-radius:10px;max-width:85%;line-height:1.5;white-space:pre-line;font-size:14px}
+.user{background:#dcf2ff;margin-left:auto;text-align:right}
+.bot{background:#f1f1f1}
+.inputrow{display:flex;border-top:1px solid #eee}
+input{flex:1;border:0;padding:14px;outline:none;font-size:15px}
+button{background:#1a56db;color:white;border:0;padding:0 20px;font-size:15px;cursor:pointer}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:10px}
+.quick button{background:#eef2ff;color:#1a56db;border:1px solid #dbe4ff;border-radius:20px;padding:6px 12px;font-size:13px}
+</style>
+</head>
 <body>
-<h2>InsureFind - Insurance Chatbot</h2>
-<div id="chat"></div>
-<input id="msg" placeholder="Hi, health, life...">
+<div class="header">
+<h1>🛡️ InsureFind</h1>
+<p>Find the Right Government Insurance Scheme for You</p>
+</div>
+<div class="container">
+<div class="card"><h3>👋 Welcome to InsureFind</h3><p>Ask our chatbot about Health, Life, Accident, Crop, or Pension schemes in India. It will show you premium, coverage, benefits, and how to apply.</p></div>
+<div class="chat">
+<div class="chat-head">💬 InsureFind Chatbot - Online</div>
+<div id="chatbox"><div class="msg bot">Hello! I am the InsureFind Bot. Which scheme are you looking for? Health, Life, Accident, Crop, or Pension?</div></div>
+<div class="quick">
+<button onclick="sendQuick('List')">All Schemes</button>
+<button onclick="sendQuick('Health')">Health</button>
+<button onclick="sendQuick('Life')">Life</button>
+<button onclick="sendQuick('Accident')">Accident</button>
+<button onclick="sendQuick('Crop')">Crop</button>
+<button onclick="sendQuick('Pension')">Pension</button>
+</div>
+<div class="inputrow">
+<input id="msg" placeholder="Type here... Example: Ayushman" onkeypress="if(event.key==='Enter') send()">
 <button onclick="send()">Send</button>
+</div>
+</div>
+<div class="card"><h3>⭐ Popular Schemes</h3><p><b>Ayushman Bharat (PMJAY)</b> - Free Health Cover up to Rs 5 Lakh</p><p><b>PMJJBY</b> - Life Cover Rs 2 Lakh for Rs 436/year</p><p><b>PMSBY</b> - Accident Cover Rs 2 Lakh for Rs 20/year</p></div>
+</div>
 <script>
-async function send(){
-  let m = document.getElementById("msg").value;
-  document.getElementById("chat").innerHTML += "<p>You: "+m+"</p>";
-  let res = await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:m})});
-  let data = await res.json();
-  document.getElementById("chat").innerHTML += "<p>Bot: "+data.reply+"</p>";
-  document.getElementById("msg").value="";
+function addMsg(text, cls){
+  let d=document.createElement("div"); d.className="msg "+cls; d.innerText=text;
+  document.getElementById("chatbox").appendChild(d);
+  document.getElementById("chatbox").scrollTop=99999;
 }
+async function send(){
+  let inp=document.getElementById("msg"); let text=inp.value.trim(); if(!text) return;
+  addMsg(text,"user"); inp.value="";
+  let res=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text})});
+  let data=await res.json(); addMsg(data.reply,"bot");
+}
+function sendQuick(t){ document.getElementById("msg").value=t; send(); }
 </script>
 </body>
 </html>
