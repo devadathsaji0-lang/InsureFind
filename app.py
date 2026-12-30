@@ -1,11 +1,14 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, send_file
 from chatbot import get_reply
+import os
 
-app = Flask(__name__, template_folder='.')
+app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return render_template("index.html")
+    # index.html root il ninnu direct ayachu kodukkum, templates venda
+    path = os.path.join(os.path.dirname(__file__), "index.html")
+    return send_file(path)
 
 @app.route("/chat", methods=["POST"])
 def chat():
