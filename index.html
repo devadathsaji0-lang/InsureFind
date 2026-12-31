@@ -24,9 +24,8 @@ body{font-family:Arial,sans-serif;margin:0;background:#f0f2f8;display:flex;flex-
 </style>
 </head>
 <body>
-<div class="top"><div><b id="appTitle">InsureFind Assistant</b><br><span id="onlineTxt">Online</span></div>
+<div class="top"><div><b id="appTitle">InsureFind Assistant</b><br><span>Online</span></div>
 <div class="actions"><button id="langBtn" onclick="toggleLang()">Malayalam</button><button onclick="clearChat()">Clear</button></div></div>
-
 <div id="chatbox"></div>
 <div class="quick" id="quickRow">
 <button data-cat="All Schemes">All Schemes</button>
@@ -38,28 +37,20 @@ body{font-family:Arial,sans-serif;margin:0;background:#f0f2f8;display:flex;flex-
 </div>
 <div class="inputrow"><input id="msg" placeholder="Type your question here..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()" id="sendBtn">Send</button></div>
 <div class="disclaimer" id="disclaimerTxt">Disclaimer: This chatbot provides general information only. Recommendations are informational and do not guarantee insurance approval. Please verify on the official government website before applying.</div>
-
 <script>
 let lang="en";
 let sessionId = localStorage.getItem("insurefind_sid") || ("sess_"+Date.now());
 localStorage.setItem("insurefind_sid", sessionId);
 let history = JSON.parse(localStorage.getItem("insurefind_chat")||"[]");
-
 const I18N = {
- en: {welcome:"Hello! I am InsureFind Assistant.\n\nWhich insurance scheme are you looking for?\nHealth, Life, Accident, Crop or Pension?", placeholder:"Type your question here...", send:"Send", clear:"Clear", langBtn:"Malayalam", cats:["All Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: This chatbot provides general information only. Recommendations are informational and do not guarantee insurance approval. Please verify on the official government website before applying."},
- ml: {welcome:"Hello! Njan InsureFind Assistant aanu.\n\nEthu insurance scheme aanu vendathu?\nHealth, Life, Accident, Crop, Pension?", placeholder:"Ivide ninte chodhyam type cheyyu...", send:"Ayachu", clear:"Clear", langBtn:"English", cats:["Ella Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: Ee chatbot general vivaram mathram tharunnu. Recommendations informational aanu, insurance approval guarantee cheyyunnilla. Apply cheyyan munpu official website il verify cheyyu."}
+ en: {welcome:"Hello! I am InsureFind Assistant.\n\nWhich insurance scheme are you looking for?\nHealth, Life, Accident, Crop or Pension?", placeholder:"Type your question here...", send:"Send", langBtn:"Malayalam", cats:["All Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: This chatbot provides general information only. Recommendations are informational and do not guarantee insurance approval. Please verify on the official government website before applying."},
+ ml: {welcome:"Hello! Njan InsureFind Assistant aanu.\n\nEthu insurance scheme aanu vendathu?\nHealth, Life, Accident, Crop, Pension?", placeholder:"Ivide ninte chodhyam type cheyyu...", send:"Ayachu", langBtn:"English", cats:["Ella Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: Ee chatbot general vivaram mathram tharunnu. Recommendations informational aanu, insurance approval guarantee cheyyunnilla. Apply cheyyan munpu official website il verify cheyyu."}
 };
-
 function formatText(text){
-  // 1. Escape HTML
   let safe = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  // 2. Bold **text** -> <b>text</b>  - FIX for ** showing
-  safe = safe.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  // Remove leftover single *
+  safe = safe.replace(/\*\*([\s\S]+?)\*\*/g, "<b>$1</b>");
   safe = safe.replace(/\*/g, "");
-  // 3. Clickable links
   safe = safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-  // 4. Newlines to <br>
   safe = safe.replace(/\n/g, "<br>");
   return safe;
 }
@@ -89,7 +80,6 @@ function toggleLang(){
   document.getElementById("sendBtn").innerText = T.send;
   document.getElementById("disclaimerTxt").innerText = T.disclaimer;
   document.querySelectorAll("#quickRow button").forEach((b,i)=> b.innerText = T.cats[i]);
-  // Welcome in new language
   add(T.welcome, "bot");
 }
 function clearChat(){ if(confirm("Clear all chat history?")){ history=[]; localStorage.removeItem("insurefind_chat"); renderHistory(); } }
