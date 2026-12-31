@@ -1,274 +1,106 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InsureFind - Smart Insurance Assistant</title>
-
+<title>InsureFind</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#eef2ff;color:#1e293b
-}
-.header{
- background:linear-gradient(135deg,#123b91,#2563eb);
- color:white;text-align:center;padding:25px 12px
-}
-.header h1{margin:0;font-size:29px}
-.header p{margin:8px 0 0}
-.container{max-width:700px;margin:22px auto;padding:0 14px}
-.card,.chat{
- background:white;border-radius:16px;
- margin-bottom:17px;box-shadow:0 4px 14px #0000000d
-}
-.card{padding:18px}
-.card h3{color:#1d4ed8;margin-top:0}
-.card p{font-size:14px;line-height:1.6}
-.chat{overflow:hidden}
-.chat-head{
- background:#1d4ed8;color:white;padding:15px;
- display:flex;justify-content:space-between;align-items:center
-}
-.online{font-size:12px;color:#bbf7d0;margin-top:5px}
-.actions{display:flex;gap:7px}
-.actions button{
- background:#ffffff20;color:white;border:1px solid #ffffff55;
- padding:8px;border-radius:7px;cursor:pointer
-}
-#chatbox{
- height:390px;overflow-y:auto;padding:16px;
- background:#f8fafc
-}
-.msg{
- max-width:88%;padding:12px 14px;margin:10px 0;
- border-radius:13px;font-size:14px;line-height:1.6;
- white-space:pre-wrap;overflow-wrap:anywhere
-}
-.bot{background:white;border:1px solid #e2e8f0}
-.user{
- background:#dbeafe;color:#1e3a8a;
- margin-left:auto;text-align:right
-}
-.typing{font-size:13px;color:#64748b;padding:8px}
-.quick-title{padding:12px 14px 0;font-size:12px;color:#64748b}
-.quick{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
-.quick button{
- background:#eff6ff;color:#1d4ed8;
- border:1px solid #bfdbfe;border-radius:20px;
- padding:9px 13px;cursor:pointer
-}
-.inputrow{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
-input{
- flex:1;min-width:0;padding:13px;border:1px solid #cbd5e1;
- border-radius:9px;font-size:14px;outline:none
-}
-#sendBtn{
- background:#1d4ed8;color:white;border:0;
- border-radius:9px;padding:0 20px;cursor:pointer
-}
-button:disabled{opacity:.5}
-.footer{text-align:center;color:#64748b;font-size:12px;padding:20px}
-@media(max-width:480px){
- #chatbox{height:350px}
- .header h1{font-size:25px}
- .msg{max-width:95%}
-}
+body{font-family:Arial,sans-serif;margin:0;background:#f0f2f8;display:flex;flex-direction:column;height:100vh}
+.top{background:#1a56db;color:#fff;padding:12px 14px;display:flex;align-items:center}
+.top b{font-size:16px}.top span{font-size:12px;opacity:.9}
+.top .actions{margin-left:auto;display:flex;gap:6px}
+.top button{border:0;border-radius:20px;padding:7px 12px;cursor:pointer;font-weight:600}
+#chatbox{flex:1;overflow-y:auto;padding:14px;scroll-behavior:smooth}
+.msg{max-width:90%;padding:11px 13px;border-radius:14px;margin:8px 0;font-size:15px;line-height:1.6;white-space:pre-line;word-wrap:break-word}
+.bot{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.user{background:#1a56db;color:#fff;margin-left:auto}
+.msg a{color:#1a56db;font-weight:600;word-break:break-all}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;border-bottom:1px solid #eee}
+.quick button{white-space:nowrap;background:#eef2ff;color:#1a56db;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:600}
+.inputrow{display:flex;padding:10px;background:#fff;border-top:1px solid #eee;gap:8px}
+.inputrow input{flex:1;border:1px solid #ddd;border-radius:25px;padding:12px 16px;outline:none;font-size:15px}
+.inputrow button{background:#1a56db;color:#fff;border:0;padding:10px 18px;border-radius:20px;cursor:pointer;font-weight:bold}
+.disclaimer{font-size:11px;color:#666;text-align:center;padding:8px;background:#fff;border-top:1px solid #eee}
 </style>
 </head>
-
 <body>
+<div class="top"><div><b id="appTitle">InsureFind Assistant</b><br><span id="onlineTxt">Online</span></div>
+<div class="actions"><button id="langBtn" onclick="toggleLang()">Malayalam</button><button onclick="clearChat()">Clear</button></div></div>
 
-<header class="header">
-<h1>🛡️ InsureFind</h1>
-<p id="subtitle">Find the Right Government Insurance Scheme for You</p>
-</header>
-
-<main class="container">
-
-<section class="card">
-<h3 id="welcomeTitle">👋 Welcome to InsureFind</h3>
-<p id="welcomeText">
-Ask about Health, Life, Accident, Crop and Pension
-insurance schemes in India.
-Discover eligibility, premium, coverage and benefits.
-</p>
-</section>
-
-<section class="chat">
-
-<div class="chat-head">
-<div>
-<strong>💬 InsureFind Assistant</strong>
-<div class="online">● Online</div>
+<div id="chatbox"></div>
+<div class="quick" id="quickRow">
+<button data-cat="All Schemes">All Schemes</button>
+<button data-cat="Health">Health</button>
+<button data-cat="Life">Life</button>
+<button data-cat="Accident">Accident</button>
+<button data-cat="Crop">Crop</button>
+<button data-cat="Pension">Pension</button>
 </div>
-<div class="actions">
-<button onclick="toggleLanguage()" id="langBtn">മലയാളം</button>
-<button onclick="clearChat()" id="clearBtn">Clear</button>
-</div>
-</div>
-
-<div id="chatbox" aria-live="polite">
-<div class="msg bot">
-Hello! 👋 Welcome to InsureFind.
-
-Which insurance scheme are you looking for?
-
-Health, Life, Accident, Crop or Pension?
-</div>
-</div>
-
-<div class="quick-title" id="quickTitle">POPULAR CATEGORIES</div>
-
-<div class="quick">
-<button onclick="sendQuick('List')">📋 All Schemes</button>
-<button onclick="sendQuick('Health')">🏥 Health</button>
-<button onclick="sendQuick('Life')">❤️ Life</button>
-<button onclick="sendQuick('Accident')">🛡️ Accident</button>
-<button onclick="sendQuick('Crop')">🌾 Crop</button>
-<button onclick="sendQuick('Pension')">👴 Pension</button>
-</div>
-
-<div class="inputrow">
-<input id="msg" maxlength="1000"
-placeholder="Type your question here..."
-autocomplete="off">
-<button id="sendBtn" onclick="send()">Send</button>
-</div>
-
-</section>
-
-<section class="card">
-<h3>⭐ Popular Government Schemes</h3>
-<p><b>Ayushman Bharat (PMJAY)</b> – Health cover up to ₹5 lakh for eligible families.</p>
-<p><b>PMJJBY</b> – Life insurance cover of ₹2 lakh.</p>
-<p><b>PMSBY</b> – Accident insurance cover up to ₹2 lakh.</p>
-<p style="color:#64748b;font-size:12px">
-Benefits and eligibility are subject to official scheme conditions.
-</p>
-</section>
-
-</main>
-
-<footer class="footer">
-© 2026 InsureFind | Government Insurance Assistant
-</footer>
+<div class="inputrow"><input id="msg" placeholder="Type your question here..." onkeypress="if(event.key==='Enter')send()"><button onclick="send()" id="sendBtn">Send</button></div>
+<div class="disclaimer" id="disclaimerTxt">Disclaimer: This chatbot provides general information only. Recommendations are informational and do not guarantee insurance approval. Please verify on the official government website before applying.</div>
 
 <script>
-let malayalam=false;
-let busy=false;
+let lang="en";
+let sessionId = localStorage.getItem("insurefind_sid") || ("sess_"+Date.now());
+localStorage.setItem("insurefind_sid", sessionId);
+let history = JSON.parse(localStorage.getItem("insurefind_chat")||"[]");
 
-const box=document.getElementById("chatbox");
-const input=document.getElementById("msg");
-const sendBtn=document.getElementById("sendBtn");
+const I18N = {
+ en: {welcome:"Hello! I am InsureFind Assistant.\n\nWhich insurance scheme are you looking for?\nHealth, Life, Accident, Crop or Pension?", placeholder:"Type your question here...", send:"Send", clear:"Clear", langBtn:"Malayalam", cats:["All Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: This chatbot provides general information only. Recommendations are informational and do not guarantee insurance approval. Please verify on the official government website before applying."},
+ ml: {welcome:"Hello! Njan InsureFind Assistant aanu.\n\nEthu insurance scheme aanu vendathu?\nHealth, Life, Accident, Crop, Pension?", placeholder:"Ivide ninte chodhyam type cheyyu...", send:"Ayachu", clear:"Clear", langBtn:"English", cats:["Ella Schemes","Health","Life","Accident","Crop","Pension"], disclaimer:"Disclaimer: Ee chatbot general vivaram mathram tharunnu. Recommendations informational aanu, insurance approval guarantee cheyyunnilla. Apply cheyyan munpu official website il verify cheyyu."}
+};
 
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
- box.appendChild(div);
- box.scrollTop=box.scrollHeight;
+function formatText(text){
+  // 1. Escape HTML
+  let safe = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  // 2. Bold **text** -> <b>text</b>  - FIX for ** showing
+  safe = safe.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // Remove leftover single *
+  safe = safe.replace(/\*/g, "");
+  // 3. Clickable links
+  safe = safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  // 4. Newlines to <br>
+  safe = safe.replace(/\n/g, "<br>");
+  return safe;
 }
-
-function toggleLanguage(){
- malayalam=!malayalam;
-
- document.getElementById("langBtn").textContent=
- malayalam?"English":"മലയാളം";
-
- document.getElementById("subtitle").textContent=
- malayalam?
- "നിങ്ങൾക്ക് അനുയോജ്യമായ സർക്കാർ ഇൻഷുറൻസ് പദ്ധതി കണ്ടെത്തുക":
- "Find the Right Government Insurance Scheme for You";
-
- document.getElementById("welcomeTitle").textContent=
- malayalam?"👋 InsureFind-ലേക്ക് സ്വാഗതം":"👋 Welcome to InsureFind";
-
- document.getElementById("welcomeText").textContent=
- malayalam?
- "Health, Life, Accident, Crop, Pension പദ്ധതികളെക്കുറിച്ച് ചോദിക്കാം.":
- "Ask about Health, Life, Accident, Crop and Pension insurance schemes in India.";
-
- document.getElementById("quickTitle").textContent=
- malayalam?"പ്രധാന വിഭാഗങ്ങൾ":"POPULAR CATEGORIES";
-
- document.getElementById("clearBtn").textContent=
- malayalam?"Clear":"Clear";
-
- input.placeholder=malayalam?
- "നിങ്ങളുടെ ചോദ്യം എഴുതുക...":"Type your question here...";
+function scrollBottom(){
+  let box = document.getElementById("chatbox");
+  requestAnimationFrame(()=>{ box.scrollTop = box.scrollHeight; });
+  setTimeout(()=>{ box.scrollTop = box.scrollHeight; }, 100);
 }
-
-function clearChat(){
- if(busy)return;
- box.innerHTML="";
- addMessage(
- malayalam?
- "നമസ്കാരം! InsureFind-ലേക്ക് സ്വാഗതം.":
- "Hello! Welcome to InsureFind.",
- "bot"
- );
+function renderHistory(){
+  let box=document.getElementById("chatbox"); box.innerHTML="";
+  if(history.length===0){ let d=document.createElement("div"); d.className="msg bot"; d.innerHTML=formatText(I18N[lang].welcome); box.appendChild(d); }
+  history.forEach(h=>{ let d=document.createElement("div"); d.className="msg "+h.c; if(h.c==="bot") d.innerHTML=formatText(h.t); else d.innerText=h.t; box.appendChild(d); });
+  scrollBottom();
 }
-
+function add(t,c){
+  let d=document.createElement("div"); d.className="msg "+c;
+  if(c==="bot") d.innerHTML=formatText(t); else d.innerText=t;
+  document.getElementById("chatbox").appendChild(d);
+  history.push({t,c}); localStorage.setItem("insurefind_chat", JSON.stringify(history));
+  scrollBottom();
+}
+function toggleLang(){
+  lang = lang==="en" ? "ml" : "en";
+  let T = I18N[lang];
+  document.getElementById("langBtn").innerText = T.langBtn;
+  document.getElementById("msg").placeholder = T.placeholder;
+  document.getElementById("sendBtn").innerText = T.send;
+  document.getElementById("disclaimerTxt").innerText = T.disclaimer;
+  document.querySelectorAll("#quickRow button").forEach((b,i)=> b.innerText = T.cats[i]);
+  // Welcome in new language
+  add(T.welcome, "bot");
+}
+function clearChat(){ if(confirm("Clear all chat history?")){ history=[]; localStorage.removeItem("insurefind_chat"); renderHistory(); } }
+document.querySelectorAll("#quickRow button").forEach(b=> b.onclick=()=>{ document.getElementById("msg").value=b.dataset.cat; send(); });
 async function send(){
- const text=input.value.trim();
- if(!text||busy)return;
-
- addMessage(text,"user");
- input.value="";
- busy=true;
- sendBtn.disabled=true;
- sendBtn.textContent="...";
-
- const typing=document.createElement("div");
- typing.className="typing";
- typing.textContent="InsureFind is typing...";
- box.appendChild(typing);
- box.scrollTop=box.scrollHeight;
-
- try{
-  const response=await fetch("/chat",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({message:text})
-  });
-
-  const data=await response.json();
-
-  if(!response.ok)throw new Error(data.error||"Request failed");
-
-  if(data.status==="error")throw new Error(data.reply);
-
-  typing.remove();
-  addMessage(data.reply||"No response received.","bot");
-
- }catch(error){
-  typing.remove();
-  addMessage(
-   "Unable to connect. Please try again.\n"+error.message,
-   "bot"
-  );
- }finally{
-  busy=false;
-  sendBtn.disabled=false;
-  sendBtn.textContent="Send";
-  input.focus();
- }
+  let i=document.getElementById("msg"); let t=i.value.trim(); if(!t) return;
+  add(t,"user"); i.value=""; i.focus();
+  let res=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t, language:lang, session_id:sessionId})});
+  let d=await res.json(); add(d.reply,"bot");
 }
-
-function sendQuick(text){
- input.value=text;
- send();
-}
-
-input.addEventListener("keydown",e=>{
- if(e.key==="Enter"){
-  e.preventDefault();
-  send();
- }
-});
+renderHistory();
 </script>
-
 </body>
 </html>
