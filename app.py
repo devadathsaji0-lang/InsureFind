@@ -1,8 +1,6 @@
 from flask import Flask, render_template, request, jsonify
 from chatbot import get_reply
-from database import init_db
 app = Flask(__name__)
-init_db()
 
 @app.route("/")
 def home():
