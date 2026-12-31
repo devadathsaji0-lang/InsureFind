@@ -1,79 +1,111 @@
-# schemes_data.py - Government Insurance Schemes Data
+# schemes_data.py
+# InsureFind - Database
+# Chatbot + Dashboard + Charts - ellarum ee oru file il ninnu data edukkum
 
 SCHEMES = [
     {
         "id": "pmjay",
-        "name_en": "Ayushman Bharat - PMJAY",
-        "name_ml": "Ayushman Bharat - PMJAY",
-        "type": "Health Insurance",
+        "name": "Ayushman Bharat - PMJAY",
+        "category": "Health",
         "premium": "Free",
-        "coverage": "Rs 5 Lakh per family per year",
-        "age_min": 0,
-        "age_max": 100,
-        "income": "low",
-        "benefits_en": "Free treatment in govt and empanelled private hospitals, cashless treatment",
-        "benefits_ml": "Govt and empanelled private hospitalukalil free treatment, cashless treatment",
-        "documents": "Aadhaar Card, Ration Card",
+        "coverage": "Rs 5 Lakh / Family / Year",
+        "min_age": 0,
+        "max_age": 100,
+        "benefits_en": "Free cashless treatment in govt and empanelled private hospitals.",
+        "benefits_ml": "Sarkar and swakarya aashupathrikalil saujanya chikitsa.",
+        "documents": "Aadhaar, Ration Card",
         "link": "https://pmjay.gov.in"
     },
     {
         "id": "pmjjby",
-        "name_en": "Pradhan Mantri Jeevan Jyoti Bima Yojana - PMJJBY",
-        "name_ml": "Pradhan Mantri Jeevan Jyoti Bima Yojana - PMJJBY",
-        "type": "Life Insurance",
-        "premium": "Rs 436 per year",
+        "name": "PM Jeevan Jyoti Bima - PMJJBY",
+        "category": "Life",
+        "premium": "Rs 436 / Year",
         "coverage": "Rs 2 Lakh",
-        "age_min": 18,
-        "age_max": 50,
-        "income": "any",
-        "benefits_en": "Rs 2 Lakh life cover on death due to any reason",
-        "benefits_ml": "Maranam sambhavichal Rs 2 Lakh life cover",
-        "documents": "Aadhaar Card, Bank Account",
+        "min_age": 18,
+        "max_age": 50,
+        "benefits_en": "Rs 2 Lakh life cover on death.",
+        "benefits_ml": "Maranappedal Rs 2 Lakh kudumbathinu.",
+        "documents": "Aadhaar, Bank Account",
         "link": "https://jansuraksha.gov.in"
     },
     {
         "id": "pmsby",
-        "name_en": "Pradhan Mantri Suraksha Bima Yojana - PMSBY",
-        "name_ml": "Pradhan Mantri Suraksha Bima Yojana - PMSBY",
-        "type": "Accident Insurance",
-        "premium": "Rs 20 per year",
+        "name": "PM Suraksha Bima - PMSBY",
+        "category": "Accident",
+        "premium": "Rs 20 / Year",
         "coverage": "Rs 2 Lakh",
-        "age_min": 18,
-        "age_max": 70,
-        "income": "any",
-        "benefits_en": "Rs 2 Lakh cover for accidental death and disability",
-        "benefits_ml": "Accident maranam / disability undayal Rs 2 Lakh cover",
-        "documents": "Aadhaar Card, Bank Account",
+        "min_age": 18,
+        "max_age": 70,
+        "benefits_en": "Rs 2 Lakh cover for accidental death and disability.",
+        "benefits_ml": "Apakada maranam / vaikallyam undayal Rs 2 Lakh.",
+        "documents": "Aadhaar, Bank Account",
         "link": "https://jansuraksha.gov.in"
     },
     {
         "id": "pmfby",
-        "name_en": "Pradhan Mantri Fasal Bima Yojana - PMFBY",
-        "name_ml": "Pradhan Mantri Fasal Bima Yojana - PMFBY",
-        "type": "Crop Insurance",
-        "premium": "1.5% to 2% of sum insured",
-        "coverage": "Full crop loss cover",
-        "age_min": 18,
-        "age_max": 100,
-        "income": "any",
-        "benefits_en": "Crop loss due to drought, flood, pest attack covered",
-        "benefits_ml": "Vellapokkam, vedi, keedanasam kondulla vilanasham cover cheyyum",
-        "documents": "Aadhaar Card, Land Records, Bank Account",
+        "name": "PM Fasal Bima - PMFBY",
+        "category": "Crop",
+        "premium": "1.5% - 2% of Sum Insured",
+        "coverage": "Full Crop Loss Cover",
+        "min_age": 18,
+        "max_age": 100,
+        "benefits_en": "Covers crop loss due to flood, drought, pest attack.",
+        "benefits_ml": "Vellappokkam, varalcha, keedabadha moolamulla vilanashathinu pariraksha.",
+        "documents": "Aadhaar, Land Records, Bank Account",
         "link": "https://pmfby.gov.in"
     },
     {
         "id": "apy",
-        "name_en": "Atal Pension Yojana - APY",
-        "name_ml": "Atal Pension Yojana - APY",
-        "type": "Pension",
-        "premium": "Rs 42 to Rs 1454 per month based on age",
-        "coverage": "Rs 1000 to Rs 5000 monthly pension",
-        "age_min": 18,
-        "age_max": 40,
-        "income": "low",
-        "benefits_en": "Guaranteed monthly pension after 60 years",
-        "benefits_ml": "60 vayassinu shesham urappaya masam pension",
-        "documents": "Aadhaar Card, Bank Account",
+        "name": "Atal Pension Yojana - APY",
+        "category": "Pension",
+        "premium": "Rs 42 - Rs 1454 / Month",
+        "coverage": "Rs 1000 - Rs 5000 Monthly Pension",
+        "min_age": 18,
+        "max_age": 40,
+        "benefits_en": "Guaranteed monthly pension after 60.",
+        "benefits_ml": "60 vayasinu shesham urappaya prathimasa pension.",
+        "documents": "Aadhaar, Bank Account",
         "link": "https://npscra.nsdl.co.in"
-    }
+    },
+    {
+        "id": "ssy",
+        "name": "Sukanya Samriddhi Yojana - SSY",
+        "category": "Girl Child",
+        "premium": "Rs 250 - Rs 1.5 Lakh / Year",
+        "coverage": "8.2% Interest, Tax Free",
+        "min_age": 0,
+        "max_age": 10,
+        "benefits_en": "Best savings for girl child education and marriage.",
+        "benefits_ml": "Penkuttiyude vidyabhyasathinum vivahathinum ettavum nalla sambadyam.",
+        "documents": "Birth Certificate, Aadhaar",
+        "link": "https://www.nsiindia.gov.in"
+    },
 ]
+
+# Helper functions - Teammates nu vendi
+# Dashboard / Charts inu ee functions use cheyyam
+
+def get_all_schemes():
+    return SCHEMES
+
+def get_scheme_by_id(scheme_id):
+    for s in SCHEMES:
+        if s["id"] == scheme_id:
+            return s
+    return None
+
+def get_scheme_by_category(category):
+    for s in SCHEMES:
+        if s["category"].lower() == category.lower():
+            return s
+    if category.lower() == "girl":
+        return get_scheme_by_id("ssy")
+    return None
+
+def get_schemes_by_age(age):
+    result = []
+    for s in SCHEMES:
+        if s["min_age"] <= age <= s["max_age"]:
+            result.append(s)
+    return result
