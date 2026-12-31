@@ -1,23 +1,21 @@
+from flask import Flask, render_template, request, jsonify
+from chatbot import get_reply
+from database import init_db
+app = Flask(__name__)
+init_db()
 
-@app.route("/", methods=["GET"])
+@app.route("/")
 def home():
-    index_path = BASE_DIR / "index.html"
+    return render_template("index.html")
 
-    if not index_path.exists():
-        return jsonify({
-            "error": "Frontend file not found"
-        }), 404
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.json or {}
+    msg = data.get("message","")
+    lang = data.get("language","en")
+    session_id = data.get("session_id","default")
+    reply = get_reply(msg, lang, session_id)
+    return jsonify({"reply": reply})
 
-    response = send_file(
-        index_path,
-        mimetype="text/html",
-        max_age=0
-    )
-
-    response.headers["Cache-Control"] = (
-        "no-store, no-cache, must-revalidate, max-age=0"
-    )
-
-    response.headers["Pragma"] = "no-cache"
-
-    return response
+if __name__ == "__main__":
+    app.run(debug=True)
